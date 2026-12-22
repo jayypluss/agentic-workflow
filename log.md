@@ -1,0 +1,5 @@
+# Wiki Log
+
+## 2026-12-21
+
+* **Init**: Created this public repository as the shareable half of the previous single `agentic-workflow` bundle: it keeps the `agentic-workflow` process layer, the three skills (`agentic-workflow`, `agent-roster-sync`, `llm-wiki`), the general agent definitions (Generalists, Specialists including the moved Writing Assistant, and the Dev Loop), a generic [Hermes harness page](harness/hermes.md), the documentation standards and the OKF bundle pages. The personal layer — personal agent definitions, personal persona assets, the real Hermes home record, personal working skills and generated OpenWiki pages — stays in the private companion repo. The [agent-roster-sync skill](skills/agent-roster-sync/SKILL.md) and its [script](skills/agent-roster-sync/scripts/sync_agents.py) gained two-repo support: the general definitions repo (this one) plus an optional personal companion repo (`--personal-repo` / `$AGENTIC_WORKFLOW_PERSONAL_REPO`, holding `agents/personal-agents-definitions.md` and `agents/personal-agents-personas.json`).
