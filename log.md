@@ -1,5 +1,10 @@
 # Wiki Log
 
+## 2026-12-24
+
+* **Update**: Added the [Manager agent](agents/general-agents-definitions.md) (Dev Loop, `@manager`): keeps a standing 30-minute watch per project/repo — one recurring Manager cron job per repo whose own previous report carries over between checks — reporting stuck work, overlap/conflict risk, token spend and blockers on the user; pauses while blocked until the user answers in the same thread (then resumes 30 minutes later) and closes when the work is done for now. Orchestrator now schedules the watch for big tasks; the Dev Loop team list (`DEV_LOOP_TEAM` in the [sync script](skills/agent-roster-sync/scripts/sync_agents.py) and [AI workflow loops](skills/agentic-workflow/references/ai-workflow-loops.md)) includes `@manager`, with a persona entry in [personas.json](skills/agent-roster-sync/assets/personas.json).
+* **Update**: Added the [manager-watch skill](skills/manager-watch/SKILL.md) and its [script](skills/manager-watch/scripts/manager_watch.py) (`start`, `next`, `block`, `close`, `status`, `gather`): read-only live-work snapshot (kanban cards/runs, cron jobs/executions, session token spend, worktrees) scoped to the watched repo, and the controller that creates/resumes/pauses the one watch job per repo in the Manager profile. Documented in [Hermes harness configuration](harness/hermes.md) (Manager watches), [README](README.md) and [overview](overview.md).
+
 ## 2026-12-21
 
 * **Update**: Rewrote [AGENTS.md](AGENTS.md) for this public bundle: added a "What this repository is" section (public shareable layer; the private personal layer is the companion `personal-agentic-workflow` repo read by the roster-sync skill via `--personal-repo` / `$AGENTIC_WORKFLOW_PERSONAL_REPO`) and removed the OpenWiki block, which had no `openwiki/` folder to describe here (OpenWiki lives in the private repo). Also generalized the handle pitfall example in the [agent-roster-sync skill](skills/agent-roster-sync/SKILL.md) so it no longer names a personal agent handle.

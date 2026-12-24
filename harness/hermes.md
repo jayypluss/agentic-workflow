@@ -33,7 +33,7 @@ hermes -p <profile> skills list         # the imported skills show enabled, sour
 
 - Precedence: project → local → `create_dir` → `external_dirs`; a same-named local copy inside `profiles/<handle>/skills/` shadows the shared one.
 - New skills created by any agent (`skill_manage`) land in the shared library; hub installs and per-profile curator metadata stay in `profiles/<handle>/skills/`, so keep that folder free of skill directories.
-- Import the three skills from this repo into the shared library (`skills/agentic-workflow`, `skills/agent-roster-sync`, `skills/llm-wiki`) so every profile sees them.
+- Import the four skills from this repo into the shared library (`skills/agentic-workflow`, `skills/agent-roster-sync`, `skills/llm-wiki`, `skills/manager-watch`) so every profile sees them.
 
 ### Agent roster
 
@@ -59,8 +59,16 @@ The roster table below mirrors [general agents definitions](../agents/general-ag
 | Dev Loop | DevOps | `@devops` | CI/CD, quality gates, environments, deployment artifacts, monitoring |
 | Dev Loop | Reviewer | `@reviewer` | Independent review — quality, security, architecture compliance |
 | Dev Loop | QA | `@qa` | BDD scenarios, automated tests, evidence, reproducible findings |
+| Dev Loop | Manager | `@manager` | Standing 30-minute watch per project/repo — stuck work, overlap/conflict risk, token spend, blockers |
 
 The Dev Loop is walled: every `dev-loop` profile's `SOUL.md` carries a `## Dev Loop team` block (co-operate only with Dev Loop agents) and the standards-awareness profiles carry the `## Dev Loop standards awareness` map — `@backend` owns server/platform standards, `@frontend` client/web standards, `@devops` delivery standards. `@dev-guru` remains a Specialist outside the loop.
+
+### Manager watches
+
+- One watch per project/repo is one recurring cron job in the `manager` profile (`manager-<repo-slug>`, schedule `every 30m`, continuity via `context_from: [self]`, `workdir` = repo, `deliver: inbox`, skill `manager-watch` attached). The first check is 30 minutes after the big task starts.
+- Agents start, re-arm, block or close a watch with the `manager-watch` skill's script (`start`, `next`, `block`, `close`, `status`); the check itself pauses its own watch when blocked on the user, or closes it when the project's work is done for now.
+- Continuity is the watch's memory: each fire sees the job's own previous report, so the same Manager thread continues check after check. Inbox delivery makes every report continuable — the user answers in that thread and the Manager resumes the watch 30 minutes later.
+- The `manager` profile sets `cron.allow_agent_scheduling: true` so a cron-run check keeps the `cronjob` toolset (the loop-prevention gate is lifted for the Manager's own watch management).
 
 ## Related
 

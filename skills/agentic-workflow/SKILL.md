@@ -68,6 +68,7 @@ Full specification: [references/ai-workflow-loops.md](references/ai-workflow-loo
 | DevOps Agent | CI/CD pipelines, automated quality gates, environments, deployment artifacts, monitoring and feedback. |
 | QA Agent | Test scenarios and automated tests. |
 | Reviewer Agent | Code quality, security, architecture compliance. |
+| Manager Agent | Standing watch on a project/repo's ongoing work (30-minute cadence) — stuck or overlapping work, token spend, user blockers; closes when work is done. |
 | Documentarian Agent | Technical documentation. |
 
 ## Procedure

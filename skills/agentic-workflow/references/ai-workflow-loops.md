@@ -104,7 +104,7 @@ Enforce linting, type checking, tests, security checks, and build validation.
 
 - Separate tasks between different agents
 - AI should not be responsible for defining, implementing, and approving the same feature without independent validation.
-- The Dev Loop is walled: Dev Loop agents co-operate only with other Dev Loop agents (`@project-kickoffer`, `@projects-runner`, `@orchestrator`, `@product-owner`, `@planner`, `@architect`, `@backend`, `@frontend`, `@devops`, `@documentarian`, `@reviewer`, `@qa`). Engineering standards are owned inside the loop — `@backend` for server/platform, `@frontend` for client/web, `@devops` for delivery — so standards questions go to them instead of `@dev-guru`, who stays a Specialist outside the Dev Loop.
+- The Dev Loop is walled: Dev Loop agents co-operate only with other Dev Loop agents (`@project-kickoffer`, `@projects-runner`, `@orchestrator`, `@product-owner`, `@planner`, `@architect`, `@backend`, `@frontend`, `@devops`, `@documentarian`, `@reviewer`, `@qa`, `@manager`). Engineering standards are owned inside the loop — `@backend` for server/platform, `@frontend` for client/web, `@devops` for delivery — so standards questions go to them instead of `@dev-guru`, who stays a Specialist outside the Dev Loop.
 - Keep agents as agnostic to AI clients as possible, but assume Hermes Agent (client) is being used at first. Client-agnostic agent definitions live in [`agents/general-agents-definitions.md`](../../../agents/general-agents-definitions.md) (personal agents can be added from a companion private repo that the agent-roster-sync skill merges via `--personal-repo`). Different Agents for each step of the flow will be set up in the client (placed under the "Dev Loop" section in the client's "Agents" page). Agents/profiles configs for Hermes are placed under `~/.hermes/profiles/` (https://hermesagent.com/docs/user-guide/profiles); Hermes harness configuration is recorded in [`harness/hermes.md`](../../../harness/hermes.md).
 	- If no different agents/profiles are created/available yet, ask the user if wants to create them or set them up.
 - Suggest the best models to use for each agent/purpose.
@@ -180,6 +180,11 @@ Code quality, security, architecture compliance
 #### Documentarian Agent
 
 Technical documentation
+
+
+#### Manager Agent
+
+Keeps a standing 30-minute watch on a project/repo's ongoing work: flags stuck or overlapping work and needless token spend, reports what is blocked on the user, and closes the watch when the work is done.
 
 
 ## Context Engineering

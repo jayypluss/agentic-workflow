@@ -122,6 +122,7 @@ Will gather context of the app and everything that's needed or missing to set it
 
 Coordinate tasks and context of multiple project and redirect subtasks to other Dev Loop agents, separating them properly in each workflow.
 If basic project structure with initial context has  NOT already been kicked off or described, ask Project Kickoff-er Agent if appliable. Otherwise, if the project has already been kicked-off or doesn't apply, usually starts off with Product Owner Agent to understand the requirements.
+When a big task is about to start — one that will run long and spawn many subtasks — schedule a Manager watch for that project/repo half an hour ahead, one watch per project/repo (`@manager`, via the `manager-watch` skill); `@manager` reports across the project's work while the Orchestrator keeps coordinating.
 
 #### Product Owner Agent
 
@@ -244,6 +245,23 @@ Independently judge the change against quality, security and architecture compli
 - **Description:**
 
 Independently validate the implemented increment against the acceptance criteria — produce BDD scenarios, automated tests and evidence — and report failures as reproducible findings, never as opinions.
+
+#### Manager Agent
+
+- **Name:** Manager
+- **Handle:** `@manager`
+- **Description:**
+
+Keeps a standing watch on ongoing work, one watch per project/repo — started by whoever kicks off a big, long-running task that will spawn subtasks, half an hour ahead — and reports whether anything is stuck, whether work overlaps the same thing in a way that could conflict or burn tokens needlessly, and whether anything needs the user.
+
+Each check reads the live system state (running kanban cards and their heartbeats, agent sessions and token spend, cron jobs and runs, worktrees and open work), verifies what looks suspicious before flagging it, and reports:
+
+- **Blocked on the user:** what is needed and why, summarized so it can be answered — the watch pauses until the user answers in the same thread, then resumes 30 minutes after the answer unblocks the work.
+- **Stuck work:** a card, agent session, cron job or run that stopped progressing, with the evidence (id, last heartbeat/activity, what it was doing).
+- **Overlap / conflict risk:** concurrent work touching the same files, workspace, branch, job or check — or redundant work spending tokens on the same thing.
+- **Token spend:** what the ongoing work is costing, by project/repo and session, flagging wasteful runs.
+
+A watch is one Manager cron job per project/repo whose own previous report carries over between checks, so the same Manager chat continues check after check instead of starting over. When work is ongoing it keeps that watch running (next check 30 minutes later); when everything for that project/repo is done for the time being, it reports the summary and what is left for the user to do or check and schedules no further check.
 
 ## Related
 

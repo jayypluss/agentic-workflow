@@ -1,7 +1,7 @@
 ---
 type: Synthesis
 title: agentic-workflow overview
-description: "Current synthesis of this OKF v0.3 bundle: the agentic-workflow process layer, the general agent definitions, Hermes harness setup, the agent-roster-sync skill, and the llm-wiki skill."
+description: "Current synthesis of this OKF v0.3 bundle: the agentic-workflow process layer, the general agent definitions, Hermes harness setup, the agent-roster-sync, llm-wiki, and manager-watch skills."
 categories: [Overview]
 tags: [overview, agentic-workflow, okf, llm-wiki, agents, dev-loop]
 status: stable
@@ -10,7 +10,7 @@ generated: { by: "hermes/deepseek-flash", at: "2026-12-22T02:30:00Z" }
 
 # Thesis
 
-This repository is a reusable, stack-independent process layer for AI-assisted software development, packaged with client-agnostic agent definitions (Generalists, Specialists and the walled Dev Loop), Hermes harness setup, an `agent-roster-sync` skill that turns the definitions into a Hermes agent roster, and an `llm-wiki` skill for generating and maintaining OKF v0.3 wikis. It treats AI as an engineering-team multiplier: requirements become specs, specs become tasks, and tasks become independently validated changes. See [agentic-workflow skill](skills/agentic-workflow/SKILL.md) and [AI workflow loops](skills/agentic-workflow/references/ai-workflow-loops.md).
+This repository is a reusable, stack-independent process layer for AI-assisted software development, packaged with client-agnostic agent definitions (Generalists, Specialists and the walled Dev Loop), Hermes harness setup, an `agent-roster-sync` skill that turns the definitions into a Hermes agent roster, an `llm-wiki` skill for generating and maintaining OKF v0.3 wikis, and a `manager-watch` skill for the Manager's recurring per-project watch over ongoing work. It treats AI as an engineering-team multiplier: requirements become specs, specs become tasks, and tasks become independently validated changes. See [agentic-workflow skill](skills/agentic-workflow/SKILL.md) and [AI workflow loops](skills/agentic-workflow/references/ai-workflow-loops.md).
 
 # What the corpus covers
 
@@ -18,10 +18,11 @@ This repository is a reusable, stack-independent process layer for AI-assisted s
 | --- | --- | --- |
 | Process layer | [agentic-workflow skill](skills/agentic-workflow/SKILL.md) | Techniques (SDD, BDD, modular/DDD, multi-agent, TDD, CI gates), seven-stage workflow, agent roster, procedure, pitfalls, verification. |
 | Full workflow specification | [AI workflow loops](skills/agentic-workflow/references/ai-workflow-loops.md) | Extended workflow, agent setup, model-selection thresholds, hierarchical orchestration, and context engineering. |
-| Agent definitions | [General agents definitions](agents/general-agents-definitions.md) | Handles and descriptions for Generalists, Specialists, and the twelve Dev Loop agents. |
+| Agent definitions | [General agents definitions](agents/general-agents-definitions.md) | Handles and descriptions for Generalists, Specialists, and the thirteen Dev Loop agents including Manager. |
 | Client harness | [Hermes](harness/hermes.md) | Profiles as agents, the shared skills library, and the roster table maintained by the sync script. |
 | Agent roster sync | [agent-roster-sync skill](skills/agent-roster-sync/SKILL.md) | Creates missing Hermes agents and updates existing ones from the definitions: repo change history, drift detection, persona assets, reverse push, optional personal companion repo, and verification. |
 | Wiki generation and maintenance | [llm-wiki skill](skills/llm-wiki/SKILL.md) | Raw-source consolidation and codebase profiles; shared schema, templates, provenance, trust/lifecycle, refresh, query, and lint. |
+| Manager watch | [manager-watch skill](skills/manager-watch/SKILL.md) | One recurring Manager cron watch per project/repo: live-work snapshot (kanban, cron, sessions, worktrees), stuck/overlap/token-spend checks, report and block/close/re-arm rules. |
 | Documentation standards | [Documentation standards](docs/standards.md) | OKF v0.3 bundle conventions, Obsidian-ready links, and skills-ref requirements for this repository. |
 
 ## Documentation map
@@ -36,10 +37,12 @@ flowchart TD
   Skills --> AW["agentic-workflow/SKILL.md"]
   Skills --> ARS["agent-roster-sync/SKILL.md"]
   Skills --> LW["llm-wiki/SKILL.md"]
+  Skills --> MW["manager-watch/SKILL.md"]
   AW --> Loops["references/ai-workflow-loops.md"]
   ARS --> Sync["scripts/sync_agents.py"]
   ARS --> Personas["assets/personas.json"]
   LW --> LWRefs["references/"]
+  MW --> MWS["scripts/manager_watch.py"]
   Agents --> General["general-agents-definitions.md"]
   Harness --> Hermes["hermes.md"]
   Docs --> Standards["standards.md"]
