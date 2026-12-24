@@ -57,6 +57,8 @@ Common skills directories:
 
 Personal (non-project) agents are deliberately not part of this repository. The `agent-roster-sync` skill accepts an optional personal definitions repo — `--personal-repo PATH` or `$AGENTIC_WORKFLOW_PERSONAL_REPO`, holding `agents/personal-agents-definitions.md` and `agents/personal-agents-personas.json` — so a private companion repo can extend the same Hermes roster with a `Personal` section while the general definitions stay shareable.
 
+Sibling repos (`personal-agentic-workflow`, `hermes-second-brain`) are clones under `C:/Users/Jay/Dev/jayypluss/<name>`, vaults under `C:/Users/Jay/Dev/jayypluss/obsidian/<name>`. If a clone is missing, clone it from `https://github.com/jayypluss/<name>.git` — all repos are private, so an anonymous request answers 404.
+
 ## Validation
 
 Validate a skill against the open standard with the official [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) reference validator (requires Python 3.11+).
