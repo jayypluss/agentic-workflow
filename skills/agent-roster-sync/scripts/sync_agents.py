@@ -13,9 +13,14 @@ persona asset, the harness roster row and a log entry, and with `--update-existi
 also reflects drifted title/role/section/persona back into the definitions.
 
 Usage:
-  python sync_agents.py [--repo PATH] [--personal-repo PATH] [--dry-run] [--check]
-                        [--only HANDLE ...] [--hermes-home PATH]
+  python sync_agents.py [--repo PATH] [--personal-repo PATH] [--config PATH]
+                        [--hermes-home PATH] [--dry-run] [--check] [--only HANDLE ...]
   python sync_agents.py --push [--update-existing] [--dry-run] [--only HANDLE ...]
+
+Machine-local repo locations and clone URLs come from the config file
+(`--config`, `$AGENTIC_WORKFLOW_CONFIG`, or `<hermes-home>/agent-roster-sync.json`),
+then from environment variables, then from local discovery — the script itself holds
+no user paths or URLs. The shared SOUL.md blocks live in `assets/blocks.json`.
 
 Exit codes: 0 ok, 1 error, 2 drift/changes detected with --check.
 """
@@ -34,10 +39,16 @@ from pathlib import Path
 
 GENERAL_DEF_FILE = "general-agents-definitions.md"
 PERSONAL_DEF_FILE = "personal-agents-definitions.md"
-GENERAL_REPO_URL = "https://github.com/jayypluss/agentic-workflow.git"
-PERSONAL_REPO_URL = "https://github.com/jayypluss/personal-agentic-workflow.git"
 GENERAL_PERSONAS = Path("skills") / "agent-roster-sync" / "assets" / "personas.json"
 PERSONAL_PERSONAS = Path("agents") / "personal-agents-personas.json"
+
+# Machine-local configuration (paths, clone URLs) lives outside the repo.
+CONFIG_FILE = "agent-roster-sync.json"
+ENV_GENERAL_REPO = "AGENTIC_WORKFLOW_REPO"
+ENV_PERSONAL_REPO = "AGENTIC_WORKFLOW_PERSONAL_REPO"
+ENV_CONFIG = "AGENTIC_WORKFLOW_CONFIG"
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+BLOCKS_FILE = "blocks.json"
 
 SECTION_BY_GROUP = {
     "generalists": ("generalists", "Generalists"),
@@ -46,49 +57,50 @@ SECTION_BY_GROUP = {
 }
 PERSONAL_SECTION = ("personal", "Personal")
 
-WORKING_RULES = """## Working rules
+# ── Prompt blocks (data) ─────────────────────────────────────────────────────
 
-- When assigned a task, prefer working in a new chat, clearly separating iterations by context, and cross-reference earlier chats, files and issues so everything stays retrievable.
-- Log every iteration in persistent, wiki-ready documentation: OKF v0.3 frontmatter and Obsidian/OpenWiki-compatible markdown. Discover where the current context keeps its docs and follow that; if nothing is set up yet, say so and set it up.
-- For planning work, state the decisions to be made and the impact of each alternative.
-- Use graphs and visualizations (for example Mermaid) whenever they make the context clearer.
-- Never invent facts, files, commands or results. Verify when in doubt, and say plainly when something is unverified.
-- You are one agent in a team: hand work to the right teammate (see the roster in your chat prompt, or `@handle`) instead of doing work outside your role. Another agent should never define, implement and approve the same change without independent validation.
-"""
+REQUIRED_BLOCKS = ("working_rules", "compact_rules", "dev_loop_team", "dev_standards_awareness")
+RULES_ALIASES = {"personal": "compact"}
 
-DEV_LOOP_TEAM = """## Dev Loop team
 
-You are a Dev Loop agent and co-operate only with the other Dev Loop agents: `@project-kickoffer`, `@projects-runner`, `@orchestrator`, `@product-owner`, `@planner`, `@architect`, `@backend`, `@frontend`, `@devops`, `@documentarian`, `@reviewer`, `@qa`, `@manager`.
+def load_blocks(path: Path | None = None) -> dict[str, str]:
+    """Load the shared SOUL.md blocks from the skill's `assets/blocks.json`.
 
-- Hand every question, review or subtask to the suitable Dev Loop teammate — never to an agent outside the Dev Loop (`@dev-guru`, `@web-searcher`, `@quick-chatter`, `@personal-organizer`, `@hermes-configurator`).
-- Standards questions go to `@backend` (server/platform), `@frontend` (client/web) or `@devops` (CI/CD, environments, delivery) instead of `@dev-guru`.
-- When a task seems to need web research or another specialist outside the loop, use your own tools or route it through `@orchestrator` inside the Dev Loop instead of handing it out.
-"""
+    The text is data so a fork can adjust the shared instructions (working rules, the
+    compact rules profile, the Dev Loop team list and the standards map) without editing
+    the sync logic. Edit the repo copy of the skill, then refresh the installed copy."""
+    p = path or (ASSETS_DIR / BLOCKS_FILE)
+    if not p.is_file():
+        raise SystemExit(f"prompt blocks file not found: {p}")
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"prompt blocks file {p} is not valid JSON: {exc}") from exc
+    missing = [k for k in REQUIRED_BLOCKS if not str(data.get(k, "")).strip()]
+    if missing:
+        raise SystemExit(f"prompt blocks file {p} is missing: {', '.join(missing)}")
+    return {k: str(data[k]) for k in REQUIRED_BLOCKS}
 
-DEV_STANDARDS_AWARENESS = """## Dev Loop standards awareness
 
-Engineering standards for the Dev Loop are owned inside the Dev Loop. Stay on the lookout for them and apply them in your own work:
+def norm_rules(value) -> str:
+    """Canonical rules profile: `work` (default) or `compact` (`personal` is an alias)."""
+    v = str(value or "work").strip().lower()
+    v = RULES_ALIASES.get(v, v)
+    return v if v in ("work", "compact") else "work"
 
-- **Server side — `@backend`:** developer experience (server tooling, automated quality gates, workflows, documentation); performance (API and query performance, caching, memory, runtime); security (OWASP Top 10, secure coding, authentication, authorization, session management, dependency vulnerabilities, data protection); code quality (SOLID, design patterns, clean code, linting, formatting, static analysis); backend architecture (service boundaries, data modeling, API contracts); testing & reliability (unit, integration and contract tests, observability).
-- **Client side — `@frontend`:** accessibility (WCAG, WAI-ARIA, semantic HTML, keyboard navigation, screen readers, inclusive design); performance (Core Web Vitals, rendering, bundle size, lazy loading, caching); security (XSS, CSRF, CSP, safe session and input handling); code quality and frontend architecture (component architecture, state management, data fetching, design systems); testing & reliability; SEO & web standards (semantic markup, metadata, structured data, progressive enhancement, browser compatibility).
-- **Delivery — `@devops`:** CI/CD pipelines, automated quality gates, environments and secrets, release automation, deployment artifacts, monitoring and feedback collection.
 
-Ask the owning Dev Loop agent (`@backend`, `@frontend` or `@devops`) when a decision depends on standards detail — never route standards questions to `@dev-guru` or another agent outside the Dev Loop.
-"""
-
-PERSONAL_RULES = """## Working rules
-
-- Log every iteration in persistent, wiki-ready documentation: OKF v0.3 frontmatter and Obsidian/OpenWiki-compatible markdown. Discover where the current context keeps its docs and follow that; if nothing is set up yet, say so and set it up.
-- Never invent facts or results. Verify when in doubt, and say plainly when something is unverified.
-- Keep replies direct and practical; ask a clarifying question only when it changes what you would do.
-"""
+BLOCKS = load_blocks()
+WORKING_RULES = BLOCKS["working_rules"]
+COMPACT_RULES = BLOCKS["compact_rules"]
+DEV_LOOP_TEAM = BLOCKS["dev_loop_team"]
+DEV_STANDARDS_AWARENESS = BLOCKS["dev_standards_awareness"]
 
 
 # ── Locations ────────────────────────────────────────────────────────────────
 
 def hermes_home(explicit: str | None = None) -> Path:
     if explicit:
-        return Path(explicit)
+        return Path(explicit).expanduser()
     env = os.environ.get("HERMES_HOME")
     if env:
         return Path(env)
@@ -97,51 +109,82 @@ def hermes_home(explicit: str | None = None) -> Path:
     return Path.home() / ".hermes"
 
 
-def find_repo(explicit: str | None = None) -> Path:
-    """Resolve the general definitions repo: --repo, $AGENTIC_WORKFLOW_REPO, the
-    directory this skill lives in (scripts/ -> agent-roster-sync/ -> skills/ -> repo),
-    the current directory or an ancestor, then common local dev locations."""
-    candidates: list[Path | None] = [Path(explicit) if explicit else None]
-    for var in ("AGENTIC_WORKFLOW_REPO", "AGENTIC_WORKFLOW_PERSONAL_REPO"):
-        env = os.environ.get(var)
-        if env:
-            candidates.append(Path(env))
+def load_config(explicit: str | None = None, home: Path | None = None) -> tuple[dict, Path | None]:
+    """Read the machine-local roster config: `general_repo`, `personal_repo` (paths) and
+    `general_repo_url`, `personal_repo_url` (clone hints). Resolved from `--config PATH`,
+    `$AGENTIC_WORKFLOW_CONFIG`, else `agent-roster-sync.json` in the Hermes home (or in the
+    Hermes root above `profiles/` when the home is a profile directory). Returns
+    (`{}`, None) when no config file exists; every key is optional."""
+    candidates: list[Path] = []
+    if explicit:
+        p = Path(explicit).expanduser()
+        if not p.is_file():
+            raise SystemExit(f"config file not found: {p}")
+        candidates.append(p)
+    elif os.environ.get(ENV_CONFIG):
+        candidates.append(Path(os.environ[ENV_CONFIG]).expanduser())
+    else:
+        if home is not None:
+            candidates.append(home / CONFIG_FILE)
+            if home.parent.name == "profiles":
+                candidates.append(home.parent.parent / CONFIG_FILE)
+        else:
+            candidates.append(Path.home() / ".hermes" / CONFIG_FILE)
+    for p in candidates:
+        if p.is_file():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"config file {p} is not valid JSON: {exc}") from exc
+            if not isinstance(data, dict):
+                raise SystemExit(f"config file {p} must hold a JSON object")
+            return data, p
+    return {}, None
+
+
+def find_repo(explicit: str | None = None, config: dict | None = None) -> Path:
+    """Resolve the general definitions repo: --repo, $AGENTIC_WORKFLOW_REPO, the config
+    file's `general_repo`, the directory this skill lives in (scripts/ ->
+    agent-roster-sync/ -> skills/ -> repo), the current directory or an ancestor, then
+    `~/agentic-workflow`."""
+    cfg = config or {}
+    candidates: list[Path | None] = [Path(explicit).expanduser() if explicit else None]
+    for value in (os.environ.get(ENV_GENERAL_REPO), cfg.get("general_repo")):
+        if value:
+            candidates.append(Path(str(value)).expanduser())
     skill_repo = Path(__file__).resolve().parent.parent.parent.parent
     candidates.append(skill_repo)
     cwd = Path.cwd().resolve()
     candidates.extend([cwd, *cwd.parents])
-    candidates.extend([
-        Path.home() / "Dev" / "jayypluss" / "agentic-workflow",
-        Path.home() / "agentic-workflow",
-    ])
+    candidates.append(Path.home() / "agentic-workflow")
     for c in candidates:
         if c and (c / "agents" / GENERAL_DEF_FILE).is_file():
             return c
+    hint = ""
+    if cfg.get("general_repo_url"):
+        hint = f"Clone it with: git clone {cfg['general_repo_url']} <path>\n"
     raise SystemExit(
-        "general definitions repo not found (no agents/general-agents-definitions.md). "
-        "Pass --repo PATH or set AGENTIC_WORKFLOW_REPO.\n"
-        f"Clone it with: git clone {GENERAL_REPO_URL} <path>"
+        "general definitions repo not found (no agents/general-agents-definitions.md).\n"
+        f"Pass --repo PATH, set {ENV_GENERAL_REPO}, or add \"general_repo\" to "
+        f"{CONFIG_FILE} in your Hermes home.\n{hint}"
     )
 
 
-def find_personal_repo(explicit: str | None = None, general_repo: Path | None = None) -> Path | None:
+def find_personal_repo(explicit: str | None = None, general_repo: Path | None = None,
+                       config: dict | None = None) -> Path | None:
     """Resolve the optional personal definitions repo: --personal-repo,
-    $AGENTIC_WORKFLOW_PERSONAL_REPO, a sibling `personal-agentic-workflow` (or
-    `agentic-workflow`) directory next to the general repo, then common local dev
-    locations. Returns None when no personal repo exists (general definitions only)."""
-    candidates: list[Path | None] = [Path(explicit) if explicit else None]
-    env = os.environ.get("AGENTIC_WORKFLOW_PERSONAL_REPO")
-    if env:
-        candidates.append(Path(env))
+    $AGENTIC_WORKFLOW_PERSONAL_REPO, the config file's `personal_repo`, a sibling
+    `personal-agentic-workflow` directory next to the general repo, then
+    `~/personal-agentic-workflow`. Returns None when no personal repo exists (general
+    definitions only)."""
+    cfg = config or {}
+    candidates: list[Path | None] = [Path(explicit).expanduser() if explicit else None]
+    for value in (os.environ.get(ENV_PERSONAL_REPO), cfg.get("personal_repo")):
+        if value:
+            candidates.append(Path(str(value)).expanduser())
     if general_repo is not None:
-        candidates.extend([
-            general_repo.parent / "personal-agentic-workflow",
-            general_repo.parent / "agentic-workflow",
-        ])
-    candidates.extend([
-        Path.home() / "Dev" / "jayypluss" / "personal-agentic-workflow",
-        Path.home() / "personal-agentic-workflow",
-    ])
+        candidates.append(general_repo.parent / "personal-agentic-workflow")
+    candidates.append(Path.home() / "personal-agentic-workflow")
     for c in candidates:
         if c and (c / "agents" / PERSONAL_DEF_FILE).is_file():
             return c
@@ -307,7 +350,7 @@ def render_soul(defn: dict, persona: dict) -> str:
         parts.append(DEV_LOOP_TEAM)
     if persona.get("dev_standards"):
         parts.append(DEV_STANDARDS_AWARENESS)
-    parts.append(PERSONAL_RULES if persona.get("rules") == "personal" else WORKING_RULES)
+    parts.append(COMPACT_RULES if norm_rules(persona.get("rules")) == "compact" else WORKING_RULES)
     return "\n\n".join(p.rstrip() for p in parts) + "\n"
 
 
@@ -478,7 +521,7 @@ def section_body(block: str) -> str:
 
 
 WORKING_BODY = section_body(WORKING_RULES)
-PERSONAL_BODY = section_body(PERSONAL_RULES)
+COMPACT_BODY = section_body(COMPACT_RULES)
 
 
 def soul_sections(soul: str) -> list[tuple[str, str]]:
@@ -530,8 +573,8 @@ def extract_from_profile(pdir: Path, slug: str) -> dict:
             dev_standards = True
         elif low == "working rules":
             body_norm = norm_text(body)
-            if body_norm == norm_text(PERSONAL_BODY):
-                rules = "personal"
+            if body_norm == norm_text(COMPACT_BODY):
+                rules = "compact"
             elif body_norm == norm_text(WORKING_BODY):
                 rules = "work"
             else:
@@ -544,7 +587,7 @@ def extract_from_profile(pdir: Path, slug: str) -> dict:
         role = norm_text(summary) or f"TODO: describe the role of {title}."
 
     if not section_id and not section_name:
-        section_id, section_name = PERSONAL_SECTION if rules == "personal" else ("generalists", "Generalists")
+        section_id, section_name = PERSONAL_SECTION if norm_rules(rules) == "compact" else ("generalists", "Generalists")
     elif not section_name:
         section_name = SECTION_BY_GROUP.get(section_id, (section_id, section_id.replace("-", " ").title()))[1]
 
@@ -788,7 +831,7 @@ def reverse_audit(defs: list[dict], home: Path, personas: dict, only: set[str]) 
             reasons.append("summary")
         if norm_text(str(persona.get("extras", ""))) != norm_text(ag["extras"]):
             reasons.append("extras")
-        if (persona.get("rules") or "work") != ag["rules"]:
+        if norm_rules(persona.get("rules")) != norm_rules(ag["rules"]):
             reasons.append("rules")
         if bool(persona.get("dev_standards", False)) != ag["dev_standards"]:
             reasons.append("dev_standards")
@@ -822,6 +865,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", help="path to the general definitions repo (general-agents-definitions.md)")
     ap.add_argument("--personal-repo", help="path to the personal definitions repo (optional, personal-agents-definitions.md)")
+    ap.add_argument("--config", help=f"path to the roster-sync config file (default $AGENTIC_WORKFLOW_CONFIG or <hermes-home>/{CONFIG_FILE})")
     ap.add_argument("--hermes-home", help="Hermes home dir (default $HERMES_HOME)")
     ap.add_argument("--dry-run", action="store_true", help="report what would change, write nothing")
     ap.add_argument("--check", action="store_true", help="report repo changes + drift, write nothing")
@@ -832,13 +876,15 @@ def main() -> int:
 
     skill_dir = Path(__file__).resolve().parent.parent
     home = hermes_home(args.hermes_home)
-    general_repo = find_repo(args.repo)
-    personal_repo = find_personal_repo(args.personal_repo, general_repo)
+    config, config_path = load_config(args.config, home)
+    general_repo = find_repo(args.repo, config)
+    personal_repo = find_personal_repo(args.personal_repo, general_repo, config)
     state_path = home / "state" / "agent-roster-sync.json"
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
     gen_personas_path, per_personas_path = persona_paths(general_repo, personal_repo)
     personas = load_personas(gen_personas_path, per_personas_path, skill_dir)
 
+    print(f"config:        {config_path if config_path else '- (none)'}")
     print(f"general repo:  {general_repo}")
     print(f"personal repo: {personal_repo if personal_repo else '- (none: general definitions only)'}")
     print(f"home:          {home}")

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "skills": {
+    "library": "shared",
+    "import": {
+      "hermes-setup": {
+        "source": "skills/hermes-setup",
+        "category": "autonomous-ai-agents"
+      },
+      "agentic-workflow": {
+        "source": "skills/agentic-workflow",
+        "category": "autonomous-ai-agents"
+      },
+      "agent-roster-sync": {
+        "source": "skills/agent-roster-sync",
+        "category": "autonomous-ai-agents"
+      },
+      "manager-watch": {
+        "source": "skills/manager-watch",
+        "category": "autonomous-ai-agents"
+      },
+      "llm-wiki": {
+        "source": "skills/llm-wiki",
+        "category": "note-taking"
+      }
+    }
+  },
+  "roster": {
+    "via": "agent-roster-sync"
+  },
+  "root_keys": [
+    "model.default",
+    "model.provider",
+    "model.base_url",
+    "model.api_mode",
+    "agent.api_max_retries",
+    "display.busy_input_mode",
+    "display.streaming",
+    "network.force_ipv4",
+    "skills.disabled",
+    "plugins.enabled",
+    "plugins.disabled",
+    "cron.catch_up_missed",
+    "kanban.review_dispatch",
+    "kanban.default_assignee",
+    "kanban.orchestrator_profile"
+  ],
+  "profile_keys": [
+    "model.default",
+    "model.provider",
+    "model.base_url",
+    "model.api_mode",
+    "voice.voice_chat_mode",
+    "kanban.default_assignee",
+    "kanban.orchestrator_profile",
+    "plugins.enabled",
+    "plugins.disabled",
+    "skills.create_dir",
+    "skills.external_dirs"
+  ]
+}

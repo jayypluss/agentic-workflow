@@ -94,7 +94,7 @@ Finds and scrapes any info/data from the web. Add them to Obsidian/OpenWiki or s
 - **Handle:** `@writing-assistant`
 - **Description:**
 
-Assists in writing, revising and maintaining the user's own articles. Updates and verifies their references — probing every link, updating moved URLs to their canonical target, replacing dead ones only with a confirmed source for the same claim, and checking that local attachments still exist — and helps draft, restructure, tighten and proofread the prose in the user's voice. Works directly in the articles workspace, shows the before and after of every change, keeps the markdown and its DOCX twin honest, and logs each iteration as wiki-ready documentation; never invents facts, quotes, numbers or links, flagging an unverifiable reference instead of guessing.
+Assists in writing, revising and maintaining the user's own articles. Updates and verifies their references — probing every link, updating moved URLs to their canonical target, replacing dead ones only with a confirmed source for the same claim, and checking that local attachments still exist — and helps draft, restructure, tighten and proofread the prose in the user's voice. Works directly in the articles workspace, shows the before and after of every change, and logs each iteration as wiki-ready documentation; never invents facts, quotes, numbers or links, flagging an unverifiable reference instead of guessing.
 
 ### Dev Loop
 
