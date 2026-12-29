@@ -154,6 +154,7 @@ Report: files created/changed; profile and source snapshot/inventory; counts by 
 - **Mega-pages or self-reference:** mixing unrelated concepts instead of atomic linked pages; pages citing only other wiki pages without raw/code evidence.
 - **Stale snapshots:** missing raw/source snapshots or code drift checks silently diverges the wiki.
 - **Index/log neglect:** missing directory indexes or log entries create orphans and break progressive disclosure.
+- **`AGENTS.md` is a protected agent-instruction write.** Editing the bundle's schema file (or any repo `AGENTS.md`) opens a user approval prompt; when that prompt times out the write is refused and must not be retried or routed around. Keep the rest of the work moving — pages, indexes, log, `docs/standards.md` — so the bundle stays consistent with the existing `AGENTS.md` text (do not delete directories or skills the schema names until the schema edit lands), and report the pending `AGENTS.md` change to the user with its exact diff.
 - **Obsidian breakage:** `[[wikilinks]]`, absolute paths, or unencoded spaces break portability.
 - **Overwriting upkeep:** refresh must preserve human text, unknown keys, and verification history.
 - **Secrets leakage:** record config key names only, never env values, tokens, or credentials.

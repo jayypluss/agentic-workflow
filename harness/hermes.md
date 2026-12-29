@@ -16,7 +16,7 @@ How the agent definitions in [general agents definitions](../agents/general-agen
 
 - One Hermes profile per agent: `$HERMES_HOME/profiles/<handle>/` (Windows default `%LOCALAPPDATA%\hermes`, POSIX `~/.hermes`), with `SOUL.md` (identity, Role from the definition, persona extras, the Dev Loop blocks, working rules) and `profile.yaml` (description plus `ui_meta.hermes-bots` title/section for the Desktop/Webapp **Agents** view).
 - Sections come from the definitions: `### Generalists` → `generalists` / `Generalists`, `### Specialists` → `specialists` / `Specialists`, `### Dev Loop` → `dev-loop` / `Dev Loop`. A personal companion repo's definitions map to `personal` / `Personal`.
-- Create or refresh the roster with the sync skill: `python3 skills/agent-roster-sync/scripts/sync_agents.py --check`, then the same command without `--check` (add `--only <handle>` to scope a single agent, `--personal-repo PATH` or `$AGENTIC_WORKFLOW_PERSONAL_REPO` for a private companion repo). `hermes profile list` then shows one profile per handle.
+- Create or refresh the roster with the sync skill: `python3 skills/agent-roster-sync/scripts/sync_agents.py --check`, then the same command without `--check` (add `--only <handle>` to scope a single agent, `--personal-repo PATH` or `$AGENTIC_WORKFLOW_PERSONAL_REPO` for a private companion repo). Repo locations and clone URLs can be pinned in `agent-roster-sync.json` in the Hermes home instead of on every command line — see [Repository reference](../docs/reference.md#personal-companion-repo). `hermes profile list` then shows one profile per handle.
 - Each profile's model/provider is ordinary Hermes configuration (`hermes -p <handle> config set model.default …`), not part of these definitions.
 
 ### Shared skills library (recommended)
@@ -69,6 +69,11 @@ The Dev Loop is walled: every `dev-loop` profile's `SOUL.md` carries a `## Dev L
 - Agents start, re-arm, block or close a watch with the `manager-watch` skill's script (`start`, `next`, `block`, `close`, `status`); the check itself pauses its own watch when blocked on the user, or closes it when the project's work is done for now.
 - Continuity is the watch's memory: each fire sees the job's own previous report, so the same Manager thread continues check after check. Inbox delivery makes every report continuable — the user answers in that thread and the Manager resumes the watch 30 minutes later.
 - The `manager` profile sets `cron.allow_agent_scheduling: true` so a cron-run check keeps the `cronjob` toolset (the loop-prevention gate is lifted for the Manager's own watch management).
+
+### Provisioning a new machine
+
+- The [hermes-setup skill](../skills/hermes-setup/SKILL.md) reproduces this page's wiring on a fresh Hermes install of any OS: shared skills library (`skills.create_dir` / `external_dirs`, opt-out, prune), the roster through the sync script, root and per-profile config, plugins, profile memory, extra profiles, cron jobs and env key checks. `--check` reports drift, `--apply` writes it through the `hermes` CLI, `--capture` records the live machine into a personal setup file.
+- Step-by-step procedure and what is (and is not) replicated: [Provisioning a Hermes install](../docs/setup.md).
 
 ## Related
 
